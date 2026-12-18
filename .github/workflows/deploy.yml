@@ -1,0 +1,76 @@
+
+name: Interview-AI CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interview-ai-production
+  cancel-in-progress: false
+
+jobs:
+
+  ci:
+    name: Validate Application
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install backend dependencies
+        working-directory: Backend
+        run: npm ci
+
+      - name: Check backend syntax
+        working-directory: Backend
+        run: |
+          node --check src/app.js
+          node --check server.js
+
+      - name: Run backend tests
+        working-directory: Backend
+        run: npm test --if-present
+
+      - name: Install frontend dependencies
+        working-directory: Frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: Frontend
+        run: npm run build
+
+  deploy:
+    name: Deploy to AWS EC2
+    needs: ci
+
+    runs-on:
+      - self-hosted
+      - linux
+      - interview-ai-prod
+
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout validated source code
+        uses: actions/checkout@v4
+
+      - name: Execute deployment script
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          bash scripts/deploy.sh "$DEPLOY_SHA"
