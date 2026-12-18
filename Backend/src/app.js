@@ -29,4 +29,12 @@ const authRouter = require("./routes/auth.routes.js")
 const interviewRouter = require("./routes/interview.routes.js")
 app.use("/api/auth", authRouter)
 app.use("/api/interview", interviewRouter)
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        status: "ok",
+        message: "Interview-AI backend is running",
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString()
+    });
+});
 module.exports = app
