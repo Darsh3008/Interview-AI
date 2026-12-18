@@ -1,4 +1,3 @@
-
 name: Interview-AI CI/CD
 
 on:
@@ -74,3 +73,16 @@ jobs:
           DEPLOY_SHA: ${{ github.sha }}
         run: |
           bash scripts/deploy.sh "$DEPLOY_SHA"
+
+      - name: Verify backend health
+        run: |
+          echo "Checking backend health..."
+
+          curl --fail --show-error \
+               --retry 10 \
+               --retry-connrefused \
+               --retry-delay 3 \
+               --max-time 5 \
+               http://127.0.0.1:3000/health
+
+          echo "Backend health check passed!"
