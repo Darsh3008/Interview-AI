@@ -3,8 +3,12 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_BACKEND_URL || "http://localhost:5000",
+  baseURL: import.meta.env.PROD
+    ? window.location.origin
+    : import.meta.env.VITE_BACKEND_URL || "http://localhost:3000",
+
   withCredentials: true,
+
   headers: {
     "Content-Type": "application/json",
   },
@@ -36,7 +40,10 @@ api.interceptors.response.use(
 // ======================
 export const register = async (userData) => {
   try {
-    const { data } = await api.post("/api/auth/register", userData);
+    const { data } = await api.post(
+      "/api/auth/register",
+      userData
+    );
     return data;
   } catch (error) {
     throw error.response?.data || error;
@@ -48,7 +55,10 @@ export const register = async (userData) => {
 // ======================
 export const login = async (credentials) => {
   try {
-    const { data } = await api.post("/api/auth/login", credentials);
+    const { data } = await api.post(
+      "/api/auth/login",
+      credentials
+    );
     return data;
   } catch (error) {
     throw error.response?.data || error;
@@ -79,5 +89,4 @@ export const getMe = async () => {
   }
 };
 
-// Export Axios instance
 export default api;
