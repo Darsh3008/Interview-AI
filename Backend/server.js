@@ -6,6 +6,7 @@ const connectToDB = require("./src/config/database");
 // Connect to MongoDB
 connectToDB();
 
+
 // Start Server
 const PORT = process.env.PORT || 3000;
 
